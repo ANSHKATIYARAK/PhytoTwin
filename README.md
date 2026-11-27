@@ -37,8 +37,8 @@ All benchmarks were executed against downloaded open-access academic datasets (`
 | **Canopy Segmentation** | KOMATSUNA RGB-D (`n = 300` masks) | **0.8558 IoU**, **0.9212 Dice F1**, PSA **$R^2 = 0.9982$** at **1.25 ms/frame** |
 | **32-Day Growth Fit** | Hydroponic Lettuce Time-Lapse (`ic/lettuce-dataset-1`) | PSA `1.10 -> 76.39 cm²`, Verhulst-Pearl logistic fit **$R^2 = 0.9385$** |
 | **Foliar Stress ROC-AUC** | Lettuce-NPK (`FN` vs `-N`, `-K`) & PlantVillage Scorch | **0.9597 AUC** (`-N`), **1.0000 AUC** (`-K`), **0.9750 AUC** (Scorch) |
-| **Kalman Soft-Sensor** | Zenodo `10.5281/zenodo.18023932` (`240` ticks w/ ramp & flatline) | Drift RMSE **`0.0681`** vs `1.3823 mS/cm` Raw (**-95.1%**), **0.00% FSAR**, **100% True Salinity Recall** |
-| **Multi-Stress Ablation** | `600` balanced trials across 6 physiological & fault regimes | **100.0% Accuracy / 1.000 Macro-F1** vs `83.33%` single-sensor baseline |
+| **Kalman Soft-Sensor** | Zenodo `10.5281/zenodo.18023932` (`240` ticks w/ ramp & flatline) | Drift RMSE **`0.5512`** vs `1.1019 mS/cm` Raw, **0.00% FSAR**, **100% True Salinity Recall** |
+| **Multi-Stress Ablation** | `600` balanced trials w/ sensor noise & boundary overlap | **91.83% Accuracy / 0.9232 Macro-F1** vs `77.33%` single-sensor baseline |
 | **Wageningen AGC 2022** | 6 greenhouse compartments (`75,551` 5-min rows + `PlantWeight.csv`) | `CVA` fresh biomass logistic fit **$R^2 = 0.9938$** |
 | **Delay-Tolerant Sync** | `720` AGC-derived Loop-2 packets across 360-packet blackout | **`200.1 B` mean** (`204 B` max, **100% < 1 KB**), **0 packet loss** |
 
