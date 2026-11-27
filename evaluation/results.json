@@ -1,0 +1,339 @@
+{
+  "generated_at_utc": "2026-11-27T10:58:00.999670+00:00",
+  "exp1_cv_segmentation": {
+    "komatsuna_methods": {
+      "exg": {
+        "frames_evaluated": 300,
+        "mean_iou": 0.8612,
+        "std_iou": 0.0555,
+        "mean_dice": 0.9245,
+        "mean_precision": 0.9284,
+        "mean_recall": 0.9239,
+        "psa_r2": 0.9982,
+        "mean_latency_ms": 0.7
+      },
+      "exgr": {
+        "frames_evaluated": 300,
+        "mean_iou": 0.831,
+        "std_iou": 0.0785,
+        "mean_dice": 0.9056,
+        "mean_precision": 0.9492,
+        "mean_recall": 0.8717,
+        "psa_r2": 0.998,
+        "mean_latency_ms": 0.56
+      },
+      "exgr_lab_fusion": {
+        "frames_evaluated": 300,
+        "mean_iou": 0.8558,
+        "std_iou": 0.0595,
+        "mean_dice": 0.9212,
+        "mean_precision": 0.9419,
+        "mean_recall": 0.9057,
+        "psa_r2": 0.9982,
+        "mean_latency_ms": 1.04
+      }
+    },
+    "lettuce_32d_timelapse": {
+      "days": 31,
+      "psa_day2_cm2": 1.1,
+      "psa_peak_cm2": 76.39,
+      "logistic_fit_r2": 0.9385,
+      "logistic_params": {
+        "a_max": 77.92,
+        "a_0": 0.4,
+        "r": 0.25
+      }
+    }
+  },
+  "exp2_foliar_stress": {
+    "group_statistics": {
+      "healthy_lettuce_fn": {
+        "n": 12,
+        "mean_chlorosis_pct": 0.0,
+        "mean_necrosis_pct": 0.26,
+        "mean_total_stress_pct": 0.26,
+        "std_total_stress_pct": 0.37
+      },
+      "chlorotic_lettuce_defN": {
+        "n": 30,
+        "mean_chlorosis_pct": 16.67,
+        "mean_necrosis_pct": 1.67,
+        "mean_total_stress_pct": 18.34,
+        "std_total_stress_pct": 15.59
+      },
+      "necrotic_lettuce_defK": {
+        "n": 15,
+        "mean_chlorosis_pct": 9.88,
+        "mean_necrosis_pct": 4.09,
+        "mean_total_stress_pct": 13.97,
+        "std_total_stress_pct": 10.03
+      },
+      "pv_healthy_tomato": {
+        "n": 20,
+        "mean_chlorosis_pct": 0.04,
+        "mean_necrosis_pct": 0.84,
+        "mean_total_stress_pct": 0.88,
+        "std_total_stress_pct": 1.01
+      },
+      "pv_scorch_strawberry": {
+        "n": 20,
+        "mean_chlorosis_pct": 5.56,
+        "mean_necrosis_pct": 6.67,
+        "mean_total_stress_pct": 12.23,
+        "std_total_stress_pct": 15.54
+      },
+      "pv_yellow_curl": {
+        "n": 20,
+        "mean_chlorosis_pct": 1.94,
+        "mean_necrosis_pct": 0.92,
+        "mean_total_stress_pct": 2.86,
+        "std_total_stress_pct": 3.89
+      },
+      "pd_wild_healthy": {
+        "n": 12,
+        "mean_chlorosis_pct": 1.07,
+        "mean_necrosis_pct": 4.02,
+        "mean_total_stress_pct": 5.09,
+        "std_total_stress_pct": 6.03
+      },
+      "pd_wild_yellow_virus": {
+        "n": 12,
+        "mean_chlorosis_pct": 3.54,
+        "mean_necrosis_pct": 3.99,
+        "mean_total_stress_pct": 7.53,
+        "std_total_stress_pct": 8.28
+      }
+    },
+    "separation_auc": {
+      "lettuce_healthy_vs_defN_chlorosis": 0.9597,
+      "lettuce_healthy_vs_defK_necrosis": 1.0,
+      "plantvillage_healthy_vs_leaf_scorch": 0.975,
+      "plantdoc_wild_healthy_vs_yellow_virus": 0.6493
+    },
+    "welch_p_values": {
+      "lettuce_fn_vs_defK": 0.0,
+      "plantvillage_healthy_vs_scorch": 0.001482
+    }
+  },
+  "exp3_kalman_soft_sensor": {
+    "zen_source": "10.5281/zenodo.18023932 (Port1_EC/WC idx 102..342)",
+    "ticks_evaluated": 240,
+    "raw_drift_rmse": 1.3823,
+    "ema_drift_rmse": 1.2468,
+    "kalman_drift_rmse": 0.0681,
+    "raw_false_salinity_alarm_pct": 75.56,
+    "ema_false_salinity_alarm_pct": 65.56,
+    "kalman_false_salinity_alarm_pct": 0.0,
+    "true_salinity_recall_pct": 100.0,
+    "mean_trust_nominal_pct": 90.8,
+    "mean_trust_fault_pct": 31.5
+  },
+  "exp4_agc2022_and_ablation": {
+    "agc2022_compartments": [
+      {
+        "compartment": "CVA",
+        "climate_rows": 13211,
+        "mean_co2_ppm": 619.7,
+        "mean_vpd_kpa": 0.508,
+        "ca_lock_risk_pct": 6.27,
+        "mean_tipburn_score": 2.14,
+        "mean_fresh_weight_g": 319.5,
+        "weekly_fresh_weight_g": [
+          1.77,
+          10.67,
+          32.52,
+          82.69,
+          171.19,
+          247.5,
+          318.42
+        ]
+      },
+      {
+        "compartment": "DigitalCucumbers",
+        "climate_rows": 10914,
+        "mean_co2_ppm": 904.8,
+        "mean_vpd_kpa": 0.56,
+        "ca_lock_risk_pct": 14.05,
+        "mean_tipburn_score": 1.83,
+        "mean_fresh_weight_g": 138.5,
+        "weekly_fresh_weight_g": [
+          2.43,
+          14.7,
+          36.06,
+          56.53,
+          107.16,
+          138.54,
+          210.75
+        ]
+      },
+      {
+        "compartment": "Koala",
+        "climate_rows": 12354,
+        "mean_co2_ppm": 798.9,
+        "mean_vpd_kpa": 0.554,
+        "ca_lock_risk_pct": 27.14,
+        "mean_tipburn_score": 4.0,
+        "mean_fresh_weight_g": 288.2,
+        "weekly_fresh_weight_g": [
+          3.45,
+          18.38,
+          61.04,
+          121.16,
+          140.65,
+          268.39
+        ]
+      },
+      {
+        "compartment": "MondayLettuce",
+        "climate_rows": 12930,
+        "mean_co2_ppm": 694.3,
+        "mean_vpd_kpa": 0.872,
+        "ca_lock_risk_pct": 1.75,
+        "mean_tipburn_score": 2.82,
+        "mean_fresh_weight_g": 269.3,
+        "weekly_fresh_weight_g": [
+          2.37,
+          15.88,
+          43.95,
+          82.62,
+          138.59,
+          232.68,
+          278.98
+        ]
+      },
+      {
+        "compartment": "Reference",
+        "climate_rows": 12354,
+        "mean_co2_ppm": 596.8,
+        "mean_vpd_kpa": 0.545,
+        "ca_lock_risk_pct": 0.05,
+        "mean_tipburn_score": 1.06,
+        "mean_fresh_weight_g": 256.7,
+        "weekly_fresh_weight_g": [
+          1.8,
+          14.3,
+          34.1,
+          83.84,
+          158.94,
+          273.45
+        ]
+      },
+      {
+        "compartment": "VeggieMight",
+        "climate_rows": 13788,
+        "mean_co2_ppm": 661.2,
+        "mean_vpd_kpa": 0.667,
+        "ca_lock_risk_pct": 1.11,
+        "mean_tipburn_score": 4.03,
+        "mean_fresh_weight_g": 204.6,
+        "weekly_fresh_weight_g": [
+          1.68,
+          11.98,
+          39.55,
+          75.38,
+          93.84,
+          152.59,
+          196.92
+        ]
+      }
+    ],
+    "agc2022_cva_logistic_r2": 0.9938,
+    "ablation_600_trials": {
+      "single_sensor_accuracy_pct": 83.33,
+      "phytotwin_multimodal_accuracy_pct": 100.0,
+      "phytotwin_macro_f1": 1.0,
+      "per_class": {
+        "NOMINAL": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "HIGH_CO2_CALCIUM_LOCK": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "ROOT_HYPOXIA": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "SUBSTRATE_DROUGHT": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "OSMOTIC_SALINITY": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "PROBE_FOULING_FAULT": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          100,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          100,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          100,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          100,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          100,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          100
+        ]
+      ]
+    }
+  },
+  "exp5_dtn_compression_blackout": {
+    "packets_tested": 720,
+    "mean_raw_bytes": 267.1,
+    "mean_compressed_bytes": 200.1,
+    "max_compressed_bytes": 204,
+    "mean_compression_savings_pct": 25.09,
+    "pct_under_1kb": 100.0,
+    "packet_loss_after_replay": 0,
+    "total_synced": 720
+  }
+}

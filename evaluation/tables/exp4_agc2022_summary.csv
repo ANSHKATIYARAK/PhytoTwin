@@ -1,0 +1,7 @@
+Compartment,Rows,Mean_CO2_ppm,Mean_VPD_kPa,HighCO2_LowVPD_Pct,Mean_Tipburn,Mean_FW_g
+CVA,13211,619.7,0.508,6.27,2.14,319.5
+DigitalCucumbers,10914,904.8,0.56,14.05,1.83,138.5
+Koala,12354,798.9,0.554,27.14,4.0,288.2
+MondayLettuce,12930,694.3,0.872,1.75,2.82,269.3
+Reference,12354,596.8,0.545,0.05,1.06,256.7
+VeggieMight,13788,661.2,0.667,1.11,4.03,204.6

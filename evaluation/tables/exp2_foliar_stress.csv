@@ -1,0 +1,9 @@
+Dataset_Class,N,Chlorosis_Pct,Necrosis_Pct,Total_Stress_Pct,Std_Pct
+healthy_lettuce_fn,12,0.0,0.26,0.26,0.37
+chlorotic_lettuce_defN,30,16.67,1.67,18.34,15.59
+necrotic_lettuce_defK,15,9.88,4.09,13.97,10.03
+pv_healthy_tomato,20,0.04,0.84,0.88,1.01
+pv_scorch_strawberry,20,5.56,6.67,12.23,15.54
+pv_yellow_curl,20,1.94,0.92,2.86,3.89
+pd_wild_healthy,12,1.07,4.02,5.09,6.03
+pd_wild_yellow_virus,12,3.54,3.99,7.53,8.28

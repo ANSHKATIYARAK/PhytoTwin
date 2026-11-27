@@ -1,0 +1,27 @@
+[project]
+name = "phytotwin"
+version = "1.0.0"
+description = "Delay-Tolerant Edge-to-Remote Plant Growth Digital Twin with Multimodal Cross-Stress Disambiguation and Kalman Soft-Sensing"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra -q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+exclude = [".venv", "datasets", "papers", "evaluation/figures"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+warn_return_any = true
+warn_unused_configs = true
+exclude = ["^\\.venv/", "^datasets/", "^papers/"]

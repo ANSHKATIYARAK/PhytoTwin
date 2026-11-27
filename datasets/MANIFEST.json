@@ -1,0 +1,176 @@
+{
+  "generated_at": "2026-11-27T10:45:22.523978+00:00",
+  "vendor": {
+    "name": "Chart.js v4.4.7 UMD",
+    "source": "https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js",
+    "local_path": "app\\ui\\vendor\\chart.umd.min.js",
+    "bytes": 205889,
+    "sha256": "206b6e8bb00fc7bba2c7ee80ca41db3e9e05ba7be0aa35abeba9cfd5357f5d0e"
+  },
+  "datasets": {
+    "agc2022_lettuce": {
+      "name": "Wageningen AGC 2022 Lettuce (Koidra)",
+      "license": "MIT",
+      "source": "https://huggingface.co/datasets/koidra/GH_Lettuce",
+      "files_count": 33,
+      "total_mb": 14.43
+    },
+    "komatsuna_rgbd": {
+      "name": "KOMATSUNA RGB-D Plant Growth & Segmentation Dataset",
+      "citation": "Uchiyama et al., IEEE ICCVW 2017",
+      "source": "https://limu.ait.kyushu-u.ac.jp/~agri/komatsuna/",
+      "plant_frames": 300,
+      "label_masks": 300
+    },
+    "lettuce_timelapse_32d": {
+      "name": "Hydroponic Lettuce 32-Day Growth Time-Lapse (ic/lettuce-dataset-1)",
+      "license": "CC-BY-SA-4.0",
+      "source": "https://github.com/ic/lettuce-dataset-1",
+      "days_sampled": 32
+    },
+    "lettuce_npk": {
+      "name": "Hydroponic Lettuce NPK Nutrient Deficiency Dataset",
+      "source": "https://github.com/ethanclewis/Lettuce-NPK",
+      "classes": {
+        "FN": 12,
+        "-N": 15,
+        "-P": 15,
+        "-K": 15
+      }
+    },
+    "foliar_stress_rgb": {
+      "name": "PlantVillage + PlantDoc Curated Foliar Stress Subset",
+      "plantvillage_counts": {
+        "healthy_tomato": 20,
+        "scorch_strawberry": 20,
+        "yellow_curl_tomato": 20,
+        "leaf_mold_tomato": 20,
+        "early_blight_tomato": 20
+      },
+      "plantdoc_counts": {
+        "healthy_tomato": 12,
+        "yellow_virus_tomato": 12,
+        "mold_tomato": 12,
+        "early_blight_tomato": 9
+      }
+    },
+    "zenodo_benchmarks": [
+      {
+        "zenodo_id": 17794636,
+        "doi": "10.5281/zenodo.17794636",
+        "title": "Raw data: Temporal variation of nutrient ratios within hydroponic nutrient solutions",
+        "license": "cc-by-4.0",
+        "folder": "zenodo_17794636_hydroponic_dosing",
+        "files": [
+          {
+            "file": "Raw data Dosing Experiment.xlsx",
+            "expected_bytes": 52889
+          }
+        ]
+      },
+      {
+        "zenodo_id": 18023932,
+        "doi": "10.5281/zenodo.18023932",
+        "title": "Soil moisture, electrical conductivity, and soil temperature for two stormwater basins with different levels of salt inputs in Lancaster, Pennsylvania",
+        "license": "cc-by-4.0",
+        "folder": "zenodo_18023932_soil_ec_salt",
+        "files": [
+          {
+            "file": "data_high_salt_basin.csv",
+            "expected_bytes": 2915025
+          },
+          {
+            "file": "README.txt",
+            "expected_bytes": 3635
+          }
+        ]
+      },
+      {
+        "zenodo_id": 20394352,
+        "doi": "10.5281/zenodo.20394352",
+        "title": "Optimising Spectral Composition in Hydroponic Lettuce Cultivation: The Role of Green Light, Open Data",
+        "license": "cc-by-4.0",
+        "folder": "zenodo_20394352_lettuce_spectra",
+        "files": [
+          {
+            "file": "green_light_lettuce_open_data (1).xlsx",
+            "expected_bytes": 94162
+          }
+        ]
+      },
+      {
+        "zenodo_id": 18958752,
+        "doi": "10.5281/zenodo.18958752",
+        "title": "AgriDataValue - Automatic Greenhouse Window Opening",
+        "license": "cc-by-4.0",
+        "folder": "zenodo_18958752_greenhouse_window",
+        "files": [
+          {
+            "file": "Greenhouse_Climate_Window_data.xlsx",
+            "expected_bytes": 1149782
+          }
+        ]
+      },
+      {
+        "zenodo_id": 15185308,
+        "doi": "10.5281/zenodo.15185308",
+        "title": "Data for: The multidimensionality of plant drought stress: The relative importance of edaphic and atmospheric drought",
+        "license": "cc-by-4.0",
+        "folder": "zenodo_15185308_drought",
+        "files": [
+          {
+            "file": "FullData_MultidimesionalityOfDrought_05-11-2023.xlsx",
+            "expected_bytes": 401017
+          },
+          {
+            "file": "README.pdf",
+            "expected_bytes": 94022
+          }
+        ]
+      },
+      {
+        "zenodo_id": 19386720,
+        "doi": "10.5281/zenodo.19386720",
+        "title": "Data and Code for: Machine learning-enabled implantable plant biomarker sensor for early detection and classification of acid and salt stress",
+        "license": "cc-by-4.0",
+        "folder": "zenodo_19386720_plant_biomarker_salt",
+        "files": [
+          {
+            "file": "Supplementary data and code.zip",
+            "expected_bytes": 8895206
+          }
+        ]
+      },
+      {
+        "zenodo_id": 8410252,
+        "doi": "10.5281/zenodo.8410252",
+        "title": "Piikkio2023 lettuce 3D pointcloud dataset for fresh weight estimation",
+        "license": null,
+        "folder": "zenodo_8410252_piikkio_mass",
+        "files": [
+          {
+            "file": "LettuceMassReference_2023_03_09.csv",
+            "expected_bytes": 2271
+          },
+          {
+            "file": "LettuceMassReference_2023_04_04.csv",
+            "expected_bytes": 2265
+          },
+          {
+            "file": "LettuceMassReference_2023_05_16.csv",
+            "expected_bytes": 2277
+          }
+        ]
+      }
+    ]
+  },
+  "app_ui_dataset_counts": {
+    "healthy": 12,
+    "co2_calcium_lock": 12,
+    "ec_drift": 8,
+    "hypoxia": 12,
+    "drought": 12,
+    "timelapse_32d": 32,
+    "komatsuna_gt": 15
+  }
+}

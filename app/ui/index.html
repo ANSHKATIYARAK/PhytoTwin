@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhytoTwin — Edge-to-Remote Plant Growth Digital Twin</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <h1>PhytoTwin Mission Control</h1>
+        <small>Two-Loop Delay-Tolerant Edge Digital Twin · Soil-Thon 2026</small>
+      </div>
+      <div class="pill-row">
+        <span id="linkPill" class="pill pill-online">LINK ONLINE</span>
+        <span id="queuePill" class="pill pill-cyan">Queue: 0 queued / 0 synced</span>
+        <span id="wirePill" class="pill">Wire Packet: 0 B (&lt; 1 KB)</span>
+        <span id="tickPill" class="pill">Tick #0</span>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <div class="control-group">
+        <label class="ctrl-lbl">Substrate:
+          <select id="cultModeSelect" onchange="updateMode()">
+            <option value="substrate_soil">Soil / Substrate</option>
+            <option value="hydroponic_soilless">Hydroponic Soilless</option>
+          </select>
+        </label>
+        <label class="ctrl-lbl">Vision Feed:
+          <select id="visionModeSelect" onchange="updateMode()">
+            <option value="dataset">Curated Stress Scenarios</option>
+            <option value="timelapse_32d">32-Day Growth Time-Lapse</option>
+            <option value="komatsuna_gt">KOMATSUNA GT Masks</option>
+            <option value="live">Webcam Live (+Fallback)</option>
+          </select>
+        </label>
+        <label class="ctrl-lbl">Clock:
+          <select id="clockSelect" onchange="updateMode()">
+            <option value="1x">1x Real-Time</option>
+            <option value="6h_per_tick">6h/tick Accelerated</option>
+          </select>
+        </label>
+        <label class="ctrl-lbl">
+          <input type="checkbox" id="hwToggle" onchange="updateMode()" />
+          USB ESP32 + Sim
+        </label>
+      </div>
+
+      <div class="control-group">
+        <button class="btn-link" onclick="toggleLink()">Toggle Blackout</button>
+        <button class="btn-fault" data-fault="co2_calcium_lock" onclick="injectFault('co2_calcium_lock')">CO₂ Ca-Lock</button>
+        <button class="btn-fault" data-fault="ec_drift" onclick="injectFault('ec_drift')">EC Probe Drift</button>
+        <button class="btn-fault" data-fault="ec_flatline" onclick="injectFault('ec_flatline')">EC Flatline</button>
+        <button class="btn-fault" data-fault="hypoxia" onclick="injectFault('hypoxia')">Root Hypoxia</button>
+        <button class="btn-fault" data-fault="drought" onclick="injectFault('drought')">Substrate Drought</button>
+        <button class="btn-fault" data-fault="salinity" onclick="injectFault('salinity')">True Salinity</button>
+        <button class="btn-reset" onclick="injectFault('reset')">Reset Healthy</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="dashboard-grid">
+    <!-- PANEL 1 -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Panel 1 · Canopy Digital Twin &amp; Growth Curve</h2>
+        <span id="cvProvBadge" class="pill pill-cyan">CV DATASET</span>
+      </div>
+      <div class="vision-pair">
+        <div class="frame-box">
+          <span id="rawLabel">Raw Canopy Feed</span>
+          <img id="rawFeedImg" src="/api/frame/raw" alt="Raw Plant Canopy" />
+        </div>
+        <div class="frame-box">
+          <span>ExG-ExR + Radial 0.45 Rₘₐₓ + CIELAB Stress</span>
+          <img id="overlayFeedImg" src="/api/frame/overlay" alt="CV Stress Overlay" />
+        </div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="k-label">PSA</div><div class="k-val" id="kPsa">--</div><div class="k-src" id="kIoU">cm²</div></div>
+        <div class="kpi"><div class="k-label">Inner Stress</div><div class="k-val" id="kInner">--</div><div class="k-src">r &lt; 0.45 Rₘₐₓ</div></div>
+        <div class="kpi"><div class="k-label">Outer Stress</div><div class="k-val" id="kOuter">--</div><div class="k-src" id="kRatio">ratio --</div></div>
+        <div class="kpi"><div class="k-label">Harvest ETA</div><div class="k-val" id="kEta">--</div><div class="k-src" id="kBiomass">-- g</div></div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="growthChart"></canvas>
+      </div>
+    </section>
+
+    <!-- PANEL 2 -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Panel 2 · Plant Physiology Radar &amp; Microclimate</h2>
+        <span id="climateProvBadge" class="pill">BIOPHYSICAL SIM</span>
+      </div>
+      <div class="radar-layout">
+        <div class="chart-wrap" style="height:220px;">
+          <canvas id="radarChart"></canvas>
+        </div>
+        <div class="kpi-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+          <div class="kpi"><div class="k-label">CWSI Stress</div><div class="k-val" id="kCwsi">--</div><div class="k-src" id="kTcanopy">ΔT -- °C</div></div>
+          <div class="kpi"><div class="k-label">Fv / Fm (PSII)</div><div class="k-val" id="kFvFm">--</div><div class="k-src">optimal ≥ 0.78</div></div>
+          <div class="kpi"><div class="k-label">VPD / ET₀</div><div class="k-val" id="kVpd">--</div><div class="k-src" id="kEt0">-- mm/d</div></div>
+          <div class="kpi"><div class="k-label">CO₂ / DLI</div><div class="k-val" id="kCo2">--</div><div class="k-src" id="kDli">-- mol/d</div></div>
+          <div class="kpi"><div class="k-label">Air Temp / RH</div><div class="k-val" id="kTair">--</div><div class="k-src" id="kRh">-- %</div></div>
+          <div class="kpi"><div class="k-label">GDD Cum</div><div class="k-val" id="kGdd">--</div><div class="k-src" id="kGrowthMod">mod 1.00</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 3 -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Panel 3 · Root-Zone Telemetry &amp; Kalman Probe Trust</h2>
+        <span id="rootProvBadge" class="pill">BIOPHYSICAL SIM</span>
+      </div>
+      <div class="trust-bar-wrap">
+        <div style="display:flex; justify-content:space-between; font-size:11.5px;">
+          <span>EC Probe Health &amp; Cross-Modal Trust Confidence</span>
+          <strong id="trustPctText">98.0%</strong>
+        </div>
+        <div class="trust-track"><div id="trustFill" class="trust-fill"></div></div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="k-label">VWC / Moisture</div><div class="k-val" id="kVwc">--</div><div class="k-src" id="srcVwc">SIM</div></div>
+        <div class="kpi"><div class="k-label">Dissolved O₂</div><div class="k-val" id="kDo">--</div><div class="k-src" id="srcDo">SIM</div></div>
+        <div class="kpi"><div class="k-label">EC Raw / Kalman</div><div class="k-val" id="kEc">--</div><div class="k-src" id="kEcSoft">Kalman --</div></div>
+        <div class="kpi"><div class="k-label">pH / NO₃ / Ca</div><div class="k-val" id="kPh">--</div><div class="k-src" id="kIons">--</div></div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="rootZoneChart"></canvas>
+      </div>
+    </section>
+
+    <!-- PANEL 4 -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Panel 4 · Cross-Stress Diagnostics &amp; Blackout Sync Queue</h2>
+        <span id="diagCodePill" class="pill">NOMINAL</span>
+      </div>
+
+      <div id="diagCard" class="diag-card sev-OK">
+        <div class="diag-title" id="diagTitle">Nominal – No stress detected</div>
+        <div class="diag-meta" id="diagExplanation">Initializing edge diagnostic loop...</div>
+        <div class="diag-action" id="diagAction">Actuator: NOMINAL_PID_HOLD</div>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Seq</th>
+              <th>Timestamp</th>
+              <th>Wire</th>
+              <th>Saved</th>
+              <th>Status</th>
+              <th>Inspect</th>
+            </tr>
+          </thead>
+          <tbody id="packetTableBody"></tbody>
+        </table>
+      </div>
+
+      <pre id="packetInspector" class="inspector">Click "Inspect" on any compressed packet row (&lt; 1 KB) to decode payload.</pre>
+
+      <div id="eventsBox" class="events-box"></div>
+    </section>
+  </main>
+
+  <script src="/static/vendor/chart.umd.min.js"></script>
+  <script src="/static/charts.js"></script>
+  <script>
+    let ws = null;
+    let frameTick = 0;
+
+    function connectWebSocket() {
+      const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+      ws = new WebSocket(`${proto}://${location.host}/ws`);
+      ws.onmessage = (evt) => renderState(JSON.parse(evt.data));
+      ws.onclose = () => setTimeout(connectWebSocket, 1500);
+    }
+
+    function renderState(state) {
+      const t = state.telemetry || {};
+      const cv = state.cv || {};
+      const dx = state.diagnostics || {};
+      const qs = state.queue_stats || {};
+      const harv = dx.harvest || {};
+      const prov = t.provenance || {};
+
+      // Header pills
+      const linkPill = document.getElementById('linkPill');
+      linkPill.textContent = state.link_online ? 'LINK ONLINE' : 'BLACKOUT — EDGE BUFFERING';
+      linkPill.className = 'pill ' + (state.link_online ? 'pill-online' : 'pill-blackout');
+
+      document.getElementById('queuePill').textContent = `Queue: ${qs.queued_count ?? 0} queued / ${qs.synced_count ?? 0} synced`;
+      document.getElementById('wirePill').textContent = `Wire: ${qs.last_compressed_bytes ?? 0} B (${Math.round((qs.avg_compression_ratio || 0) * 100)}% saved)`;
+      document.getElementById('tickPill').textContent = `Tick #${state.tick ?? 0}`;
+
+      // Highlight active fault button
+      document.querySelectorAll('button.btn-fault').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.fault === state.fault_active);
+      });
+
+      // Panel 1: Vision frames & KPIs
+      frameTick += 1;
+      document.getElementById('rawFeedImg').src = `/api/frame/raw?t=${frameTick}`;
+      document.getElementById('overlayFeedImg').src = `/api/frame/overlay?t=${frameTick}`;
+      document.getElementById('rawLabel').textContent = `Raw: ${cv.frame_label || '--'}`;
+      document.getElementById('cvProvBadge').textContent = cv.provenance || 'CV DATASET';
+
+      document.getElementById('kPsa').textContent = `${cv.psa_cm2 ?? '--'} cm²`;
+      document.getElementById('kIoU').textContent = cv.gt_iou != null ? `GT IoU ${cv.gt_iou}` : `growth ${cv.growth_rate_cm2_day ?? 0} cm²/d`;
+      document.getElementById('kInner').textContent = `${((cv.inner_stress_idx || 0) * 100).toFixed(1)}%`;
+      document.getElementById('kOuter').textContent = `${((cv.outer_stress_idx || 0) * 100).toFixed(1)}%`;
+      document.getElementById('kRatio').textContent = `ratio ${cv.inner_outer_ratio ?? 1}×`;
+      document.getElementById('kEta').textContent = `${harv.days_to_harvest ?? '--'} d`;
+      document.getElementById('kBiomass').textContent = `${harv.projected_biomass_g ?? '--'} g biomass`;
+
+      // Panel 2: Physiology & Microclimate
+      document.getElementById('climateProvBadge').textContent = prov.telemetry_source || 'BIOPHYSICAL SIM';
+      document.getElementById('kCwsi').textContent = `${(t.cwsi ?? 0).toFixed(2)}`;
+      document.getElementById('kTcanopy').textContent = `ΔT ${((t.temp_canopy_c || 0) - (t.temp_air_c || 0)).toFixed(2)} °C`;
+      document.getElementById('kFvFm').textContent = `${(t.fv_fm ?? 0).toFixed(3)}`;
+      document.getElementById('kVpd').textContent = `${(t.vpd_kpa ?? 0).toFixed(2)} kPa`;
+      document.getElementById('kEt0').textContent = `ET₀ ${(t.et0_mm_day ?? 0).toFixed(2)} mm/d`;
+      document.getElementById('kCo2').textContent = `${Math.round(t.co2_ppm ?? 0)} ppm`;
+      document.getElementById('kDli').textContent = `DLI ${t.dli_mol ?? '--'} mol/d`;
+      document.getElementById('kTair').textContent = `${t.temp_air_c ?? '--'} °C`;
+      document.getElementById('kRh').textContent = `RH ${t.rh_pct ?? '--'}%`;
+      document.getElementById('kGdd').textContent = `${harv.gdd_cum ?? '--'}`;
+      document.getElementById('kGrowthMod').textContent = `mod ${harv.stress_growth_modifier ?? 1}`;
+
+      // Panel 3: Root-Zone & Trust
+      const chSrc = prov.channel_sources || {};
+      const trust = dx.probe_trust_pct ?? 98.0;
+      document.getElementById('rootProvBadge').textContent = dx.probe_drift ? 'KALMAN SOFT-SENSOR ACTIVE' : (prov.telemetry_source || 'BIOPHYSICAL SIM');
+      document.getElementById('trustPctText').textContent = `${trust.toFixed(1)}%`;
+      const fill = document.getElementById('trustFill');
+      fill.style.width = `${trust}%`;
+      fill.style.background = trust < 60 ? '#f43f5e' : (trust < 85 ? '#f59e0b' : '#10b981');
+
+      document.getElementById('kVwc').textContent = `${t.vwc_pct ?? '--'}%`;
+      document.getElementById('srcVwc').textContent = chSrc.vwc_pct || 'SIM';
+      document.getElementById('kDo').textContent = `${t.do_mg_l ?? '--'} mg/L`;
+      document.getElementById('srcDo').textContent = chSrc.do_mg_l || 'SIM';
+      document.getElementById('kEc').textContent = `${t.ec_ms_cm ?? '--'} mS`;
+      document.getElementById('kEcSoft').textContent = `Kalman ${dx.ec_soft_estimate ?? '--'} (${chSrc.ec_ms_cm || 'SIM'})`;
+      document.getElementById('kPh').textContent = `pH ${t.ph ?? '--'}`;
+      document.getElementById('kIons').textContent = `NO₃ ${Math.round(t.no3_ppm || 0)} · Ca ${Math.round(t.ca_ppm || 0)}`;
+
+      // Panel 4: Diagnostics, Queue & Events
+      document.getElementById('diagCodePill').textContent = `${dx.code || 'NOMINAL'} · ${Math.round((dx.confidence || 0) * 100)}%`;
+      const card = document.getElementById('diagCard');
+      card.className = `diag-card sev-${dx.severity || 'OK'}`;
+      document.getElementById('diagTitle').textContent = dx.diagnosis || 'Nominal';
+      document.getElementById('diagExplanation').textContent = dx.explanation || '';
+      document.getElementById('diagAction').textContent = `Action: ${dx.recommended_action || ''} | Cmd: ${JSON.stringify(dx.actuator_command || {})}`;
+
+      const tbody = document.getElementById('packetTableBody');
+      tbody.innerHTML = (state.packet_queue || []).slice(0, 10).map((p) => {
+        const stCls = p.synced ? 'status-synced' : 'status-queued';
+        const stTxt = p.synced ? 'SYNCED' : 'QUEUED';
+        const savedPct = Math.round((p.compression_ratio || 0) * 100);
+        const timeStr = (p.ts || '').slice(11, 19);
+        return `<tr>
+          <td>#${p.seq}</td>
+          <td>${timeStr}</td>
+          <td>${p.compressed_bytes} B</td>
+          <td>${savedPct}%</td>
+          <td class="${stCls}">${stTxt}</td>
+          <td><button class="btn-xs" onclick="inspectPacket(${p.id})">Inspect</button></td>
+        </tr>`;
+      }).join('');
+
+      const evBox = document.getElementById('eventsBox');
+      evBox.innerHTML = (state.events || []).slice(0, 8).map((ev) => {
+        return `<div class="event-line"><strong>[${(ev.ts || '').slice(11, 19)} ${ev.category}]</strong> ${ev.message}</div>`;
+      }).join('');
+
+      updateCharts(state);
+    }
+
+    async function toggleLink() {
+      await fetch('/toggle_link', { method: 'POST' });
+      const st = await (await fetch('/api/state')).json();
+      renderState(st);
+    }
+
+    async function injectFault(fault) {
+      const r = await fetch(`/inject_fault/${fault}`, { method: 'POST' });
+      const data = await r.json();
+      if (data.state) renderState(data.state);
+    }
+
+    async function updateMode() {
+      const body = {
+        cultivation_mode: document.getElementById('cultModeSelect').value,
+        vision_mode: document.getElementById('visionModeSelect').value,
+        time_lapse_speed: document.getElementById('clockSelect').value,
+        hardware_enabled: document.getElementById('hwToggle').checked,
+      };
+      await fetch('/api/mode', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const st = await (await fetch('/api/state')).json();
+      renderState(st);
+    }
+
+    async function inspectPacket(id) {
+      const r = await fetch(`/api/packet/${id}`);
+      const data = await r.json();
+      document.getElementById('packetInspector').textContent = JSON.stringify(data, null, 2);
+    }
+
+    window.addEventListener('load', async () => {
+      initCharts();
+      try {
+        const st = await (await fetch('/api/state')).json();
+        renderState(st);
+      } catch (e) {}
+      connectWebSocket();
+    });
+  </script>
+</body>
+</html>
