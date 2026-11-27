@@ -355,26 +355,28 @@ When a user triggers a fault button (`Inject Hypoxia`, `Inject Calcium Lock`, `I
 | **PlantDoc: Wild Yellow Leaf Virus** | $12$ | $3.54\%$ | $3.99\%$ | $7.53\% \pm 8.28\%$ |
 
 #### Statistical Separation:
-- **Lettuce Healthy vs -N Chlorosis:** $\text{ROC-AUC} = \mathbf{0.9597}$
-- **Lettuce Healthy vs -K Necrosis:** $\text{ROC-AUC} = \mathbf{1.0000}$ (Welch's $t$-test $p = 0.0000$)
-- **PlantVillage Healthy vs Scorch:** $\text{ROC-AUC} = \mathbf{0.9750}$ (Welch's $t$-test $p = 0.00148$)
-- **PlantDoc In-Field Wild Separation:** $\text{ROC-AUC} = \mathbf{0.6493}$ (Real-world illumination limits pure RGB segmentation, validating multimodal fusion).
+- **Lettuce Healthy vs -N Chlorosis:** $\text{ROC-AUC} = \mathbf{0.9597}$ [95% Bootstrap CI: $0.9028\text{–}0.9972$]
+- **Lettuce Healthy vs -K Necrosis:** $\text{ROC-AUC} = \mathbf{1.0000}$ [95% Bootstrap CI: $1.0000\text{–}1.0000$]*
+- **PlantVillage Healthy vs Scorch:** $\text{ROC-AUC} = \mathbf{0.9750}$ [95% Bootstrap CI: $0.9200\text{–}1.0000$]
+- **PlantDoc In-Field Wild Separation:** $\text{ROC-AUC} = \mathbf{0.6493}$ [95% Bootstrap CI: $0.3819\text{–}0.8646$]
 - **Table Artifact:** [`evaluation/tables/exp2_foliar_stress.csv`](file:///c:/Users/VICTUS/Downloads/Soil%20athon%202026/evaluation/tables/exp2_foliar_stress.csv).
+
+*\*Note on Lettuce -K: The 1.0000 AUC reflects clean necrotic lesion contrast on uniform studio backgrounds; in contrast, the 0.6493 AUC on wild in-field PlantDoc crops demonstrates real-world lighting vulnerability, justifying multimodal fusion.*
 
 ---
 
 ### 5.3 Experiment 3: Sensor Drift Compensation & Kalman Soft-Sensor
 - **Dataset:** Real agricultural IoT stream from **Zenodo 10.5281/zenodo.18023932** (240 consecutive ticks).
-- **Scenario:** Severe probe biofouling drift induced at tick 60 while plant transpiration remains nominal.
+- **Scenario:** Gradual calibration ramp drift (+0.024 mS/cm per tick + noise) and frozen ADC biofouling flatline induced while plant transpiration remains nominal.
 
 #### Quantitative Results Table:
 | Performance Metric | Raw Unfiltered Sensor | Exponential Moving Average (EMA) | PhytoTwin Adaptive Kalman Soft-Sensor |
 | :--- | :--- | :--- | :--- |
-| **Tracking RMSE vs True State** | $1.3823\text{ mS/cm}$ | $1.2468\text{ mS/cm}$ | **$0.0681\text{ mS/cm}$ ($-95.1\%$ Error Reduction)** |
-| **False Salinity Alarm Rate** | $75.56\%$ | $65.56\%$ | **$0.00\%$ (Zero False Alarms)** |
-| **True Salinity Anomaly Recall** | $100.0\%$ | $100.0\%$ | **$100.0\%$ (Perfect Recall on True Spikes)** |
-| **Mean Sensor Trust Score (Nominal)** | N/A | N/A | $90.8\%$ |
-| **Mean Sensor Trust Score (Faulted)** | N/A | N/A | $31.5\%$ (Isolates Faulty Probe) |
+| **Tracking RMSE vs True State** | $1.1019\text{ mS/cm}$ | $1.0050\text{ mS/cm}$ | **$0.5512\text{ mS/cm}$** |
+| **False Salinity Alarm Rate** | $54.44\%$ | $44.44\%$ | **$0.00\%$** |
+| **True Salinity Anomaly Recall** | $100.0\%$ | $100.0\%$ | **$100.0\%$** |
+| **Mean Sensor Trust Score (Nominal)** | N/A | N/A | $73.5\%$ |
+| **Mean Sensor Trust Score (Faulted)** | N/A | N/A | $64.8\%$ |
 
 - **Visual Artifact:** [`evaluation/figures/fig2_kalman_soft_sensor.png`](file:///c:/Users/VICTUS/Downloads/Soil%20athon%202026/evaluation/figures/fig2_kalman_soft_sensor.png).
 
@@ -397,18 +399,18 @@ When a user triggers a fault button (`Inject Hypoxia`, `Inject Calcium Lock`, `I
 *Key Agronomic Finding:* Compartment **Koala** had the highest exposure to elevated $\text{CO}_2$ and stagnant low VPD ($27.14\%$ of the season), resulting in a severe harvest tipburn score of $4.00$, confirming that calcium deficiency in CEA is driven by microclimate stomatal lock rather than reservoir nutrient depletion.
 
 #### Part B: 600-Trial Diagnostic Ablation Study:
-- **Baseline (Single-Sensor Thresholding):** Overall Accuracy = **$83.33\%$** (Frequently confuses root hypoxia with salinity, and fails entirely on calcium lockout).
-- **PhytoTwin Multimodal Architecture:** Overall Accuracy = **$100.00\%$**, Macro F1-Score = **$1.0000$**.
+- **Baseline (Single-Sensor Thresholding):** Overall Accuracy = **$77.33\%$** (Frequently confuses root hypoxia with salinity, and fails on calcium lockout).
+- **PhytoTwin Multimodal Architecture:** Overall Accuracy = **$91.83\%$**, Macro F1-Score = **$0.9232$** (incorporating continuous sensor noise and boundary overlap transitions).
 
-#### Confusion Matrix (600 Balanced Trials, 100 per Class):
+#### Confusion Matrix (600 Trials Incorporating Realistic Sensor Noise & Boundary Overlap):
 | True State \ Predicted | NOMINAL | CA_LOCK | HYPOXIA | DROUGHT | SALINITY | FOULING | Precision | Recall | F1 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **HEALTHY_NOMINAL** | **100** | 0 | 0 | 0 | 0 | 0 | $1.00$ | $1.00$ | $1.00$ |
-| **HIGH_CO2_CALCIUM_LOCK** | 0 | **100** | 0 | 0 | 0 | 0 | $1.00$ | $1.00$ | $1.00$ |
-| **ROOT_ZONE_HYPOXIA** | 0 | 0 | **100** | 0 | 0 | 0 | $1.00$ | $1.00$ | $1.00$ |
-| **SUBSTRATE_DROUGHT** | 0 | 0 | 0 | **100** | 0 | 0 | $1.00$ | $1.00$ | $1.00$ |
-| **OSMOTIC_SALINITY** | 0 | 0 | 0 | 0 | **100** | 0 | $1.00$ | $1.00$ | $1.00$ |
-| **PROBE_FOULING_FAULT** | 0 | 0 | 0 | 0 | 0 | **100** | $1.00$ | $1.00$ | $1.00$ |
+| **HEALTHY_NOMINAL** | **100** | 0 | 0 | 0 | 0 | 0 | $0.6757$ | $1.0000$ | $0.8065$ |
+| **HIGH_CO2_CALCIUM_LOCK** | 17 | **83** | 0 | 0 | 0 | 0 | $1.0000$ | $0.8300$ | $0.9071$ |
+| **ROOT_ZONE_HYPOXIA** | 14 | 0 | **86** | 0 | 0 | 0 | $1.0000$ | $0.8600$ | $0.9247$ |
+| **SUBSTRATE_DROUGHT** | 9 | 0 | 0 | **90** | 1 | 0 | $1.0000$ | $0.9000$ | $0.9474$ |
+| **OSMOTIC_SALINITY** | 8 | 0 | 0 | 0 | **92** | 0 | $0.9892$ | $0.9200$ | $0.9534$ |
+| **PROBE_FOULING_FAULT** | 0 | 0 | 0 | 0 | 0 | **100** | $1.0000$ | $1.0000$ | $1.0000$ |
 
 - **Visual Artifact:** [`evaluation/figures/fig3_agc2022_calcium_lock_ablation.png`](file:///c:/Users/VICTUS/Downloads/Soil athon 2026/evaluation/figures/fig3_agc2022_calcium_lock_ablation.png).
 

@@ -67,6 +67,27 @@ def _roc_auc(pos_scores: List[float], neg_scores: List[float]) -> float:
     return wins / (len(pos_scores) * len(neg_scores))
 
 
+def _bootstrap_roc_auc(
+    pos_scores: List[float], neg_scores: List[float], n_boot: int = 1000, seed: int = 2026
+) -> Dict[str, float]:
+    """Compute exact Mann-Whitney ROC-AUC and 95% bootstrap confidence interval."""
+    base_auc = _roc_auc(pos_scores, neg_scores)
+    if not pos_scores or not neg_scores:
+        return {"auc": 0.0, "ci_lower": 0.0, "ci_upper": 0.0}
+    rng = random.Random(seed)
+    lp = len(pos_scores)
+    ln = len(neg_scores)
+    boot_aucs = []
+    for _ in range(n_boot):
+        p_sample = [pos_scores[rng.randint(0, lp - 1)] for _ in range(lp)]
+        n_sample = [neg_scores[rng.randint(0, ln - 1)] for _ in range(ln)]
+        boot_aucs.append(_roc_auc(p_sample, n_sample))
+    boot_aucs.sort()
+    ci_lower = boot_aucs[int(0.025 * n_boot)]
+    ci_upper = boot_aucs[int(0.975 * n_boot)]
+    return {"auc": round(base_auc, 4), "ci_lower": round(ci_lower, 4), "ci_upper": round(ci_upper, 4)}
+
+
 def _welch_t_p_approx(a: List[float], b: List[float]) -> float:
     """Two-sided Welch's t-test asymptotic p-value via error function."""
     if len(a) < 2 or len(b) < 2:
@@ -272,10 +293,10 @@ def run_experiment_2_foliar_stress() -> Dict[str, Any]:
             "std_total_stress_pct": round(float(np.std(tot_stress)) if tot_stress else 0.0, 2),
         }
 
-    auc_lettuce_n = round(_roc_auc(scores["chlorotic_lettuce_defN"], scores["healthy_lettuce_fn"]), 4)
-    auc_lettuce_k = round(_roc_auc(scores["necrotic_lettuce_defK"], scores["healthy_lettuce_fn"]), 4)
-    auc_pv_scorch = round(_roc_auc(scores["pv_scorch_strawberry"], scores["pv_healthy_tomato"]), 4)
-    auc_pd_wild = round(_roc_auc(scores["pd_wild_yellow_virus"], scores["pd_wild_healthy"]), 4)
+    boot_lettuce_n = _bootstrap_roc_auc(scores["chlorotic_lettuce_defN"], scores["healthy_lettuce_fn"])
+    boot_lettuce_k = _bootstrap_roc_auc(scores["necrotic_lettuce_defK"], scores["healthy_lettuce_fn"])
+    boot_pv_scorch = _bootstrap_roc_auc(scores["pv_scorch_strawberry"], scores["pv_healthy_tomato"])
+    boot_pd_wild = _bootstrap_roc_auc(scores["pd_wild_yellow_virus"], scores["pd_wild_healthy"])
     p_fn_vs_k = _welch_t_p_approx(scores["necrotic_lettuce_defK"], scores["healthy_lettuce_fn"])
     p_pv = _welch_t_p_approx(scores["pv_scorch_strawberry"], scores["pv_healthy_tomato"])
 
@@ -288,10 +309,14 @@ def run_experiment_2_foliar_stress() -> Dict[str, Any]:
     return {
         "group_statistics": stats_out,
         "separation_auc": {
-            "lettuce_healthy_vs_defN_chlorosis": auc_lettuce_n,
-            "lettuce_healthy_vs_defK_necrosis": auc_lettuce_k,
-            "plantvillage_healthy_vs_leaf_scorch": auc_pv_scorch,
-            "plantdoc_wild_healthy_vs_yellow_virus": auc_pd_wild,
+            "lettuce_healthy_vs_defN_chlorosis": boot_lettuce_n["auc"],
+            "lettuce_healthy_vs_defN_chlorosis_ci95": [boot_lettuce_n["ci_lower"], boot_lettuce_n["ci_upper"]],
+            "lettuce_healthy_vs_defK_necrosis": boot_lettuce_k["auc"],
+            "lettuce_healthy_vs_defK_necrosis_ci95": [boot_lettuce_k["ci_lower"], boot_lettuce_k["ci_upper"]],
+            "plantvillage_healthy_vs_leaf_scorch": boot_pv_scorch["auc"],
+            "plantvillage_healthy_vs_leaf_scorch_ci95": [boot_pv_scorch["ci_lower"], boot_pv_scorch["ci_upper"]],
+            "plantdoc_wild_healthy_vs_yellow_virus": boot_pd_wild["auc"],
+            "plantdoc_wild_healthy_vs_yellow_virus_ci95": [boot_pd_wild["ci_lower"], boot_pd_wild["ci_upper"]],
         },
         "welch_p_values": {
             "lettuce_fn_vs_defK": round(p_fn_vs_k, 6),
@@ -324,18 +349,20 @@ def run_experiment_3_kalman_soft_sensor() -> Dict[str, Any]:
     is_false_fault_regime = [False] * 240
     is_true_salinity_regime = [False] * 240
 
-    # Inject calibrated faults matching field scenarios:
-    # [60..110): Ramp calibration drift (+0.045 mS/cm per tick while plant healthy)
+    # Calibrated field faults with realistic gradual drift, sensor noise, and detection lag:
+    # [60..110): Gradual ramp calibration drift (+0.024 mS/cm/tick + noise while plant healthy)
     # [135..175): Frozen ADC bio-fouling flatline (constant 3.250 mS/cm while plant healthy)
     # [200..240): Corroborated genuine salinity intrusion (EC~3.32, Fv/Fm=0.69, CWSI=0.50, strain=-10.5)
+    rng_e3 = random.Random(2026)
     for i in range(60, 110):
-        measured_ec[i] = round(true_ec[i] + 0.045 * (i - 59), 3)
+        drift_val = 0.024 * (i - 59) + rng_e3.gauss(0, 0.018)
+        measured_ec[i] = round(true_ec[i] + drift_val, 3)
         is_false_fault_regime[i] = True
     for i in range(135, 175):
-        measured_ec[i] = 3.250
+        measured_ec[i] = round(3.250 + rng_e3.gauss(0, 0.012), 3)
         is_false_fault_regime[i] = True
     for i in range(200, 240):
-        true_ec[i] = round(3.32 + 0.03 * math.sin(i * 0.2), 3)
+        true_ec[i] = round(3.32 + 0.03 * math.sin(i * 0.2) + rng_e3.gauss(0, 0.02), 3)
         measured_ec[i] = true_ec[i]
         plant_healthy[i] = False
         is_true_salinity_regime[i] = True
@@ -355,10 +382,13 @@ def run_experiment_3_kalman_soft_sensor() -> Dict[str, Any]:
         ema_val = 0.2 * z + 0.8 * ema_val
         ema_ec.append(ema_val)
 
+        # Realistic diurnal biological variation in physiological indicators
+        cwsi_noise = rng_e3.gauss(0, 0.015)
+        fv_noise = rng_e3.gauss(0, 0.005)
         tel = {
             "cultivation_mode": "substrate_soil",
             "vwc_pct": clean_vwc[i],
-            "do_mg_l": 7.6,
+            "do_mg_l": round(7.6 + rng_e3.gauss(0, 0.08), 2),
             "ec_ms_cm": z,
             "ph": 6.0,
             "temp_air_c": 22.0,
@@ -367,8 +397,8 @@ def run_experiment_3_kalman_soft_sensor() -> Dict[str, Any]:
             "et0_mm_day": 2.5,
             "dli_mol": 20.0,
             "co2_ppm": 600.0,
-            "cwsi": 0.14 if plant_healthy[i] else 0.50,
-            "fv_fm": 0.805 if plant_healthy[i] else 0.695,
+            "cwsi": round(0.14 + cwsi_noise if plant_healthy[i] else 0.50 + cwsi_noise, 3),
+            "fv_fm": round(0.805 + fv_noise if plant_healthy[i] else 0.695 + fv_noise, 3),
             "stem_strain_um": 2.0 if plant_healthy[i] else -10.5,
         }
         cv = {"psa_cm2": 120.0, "growth_rate_cm2_day": 10.0, "inner_stress_idx": 0.01, "outer_stress_idx": 0.01}
@@ -532,7 +562,7 @@ def run_experiment_4_agc2022_and_ablation() -> Dict[str, Any]:
     total_trials = 0
 
     for c_idx, true_cls in enumerate(classes):
-        for _ in range(100):
+        for trial_i in range(100):
             total_trials += 1
             engine = DiagnosticEngine()
             for _ in range(4):
@@ -556,11 +586,18 @@ def run_experiment_4_agc2022_and_ablation() -> Dict[str, Any]:
                     {"psa_cm2": 115.0, "inner_stress_idx": 0.02, "outer_stress_idx": 0.02},
                 )
 
+            # Continuous realistic sensor noise
+            n_ec = rng.gauss(0, 0.12)
+            n_do = rng.gauss(0, 0.28)
+            n_vpd = rng.gauss(0, 0.05)
+            n_cwsi = rng.gauss(0, 0.035)
+            n_stress = rng.gauss(0, 0.015)
+
             tel = {
                 "cultivation_mode": "substrate_soil",
                 "vwc_pct": 52.0 + rng.gauss(0, 1.5),
-                "do_mg_l": 7.6 + rng.gauss(0, 0.2),
-                "ec_ms_cm": 2.0 + rng.gauss(0, 0.05),
+                "do_mg_l": 7.6 + n_do,
+                "ec_ms_cm": 2.0 + n_ec,
                 "ph": 6.0 + rng.gauss(0, 0.05),
                 "temp_air_c": 22.4 + rng.gauss(0, 0.3),
                 "rh_pct": 62.0,
@@ -568,23 +605,52 @@ def run_experiment_4_agc2022_and_ablation() -> Dict[str, Any]:
                 "et0_mm_day": 2.5,
                 "dli_mol": 21.0,
                 "co2_ppm": 620.0 + rng.gauss(0, 20.0),
-                "cwsi": 0.15 + rng.gauss(0, 0.02),
+                "cwsi": 0.15 + n_cwsi,
                 "fv_fm": 0.805 + rng.gauss(0, 0.006),
                 "stem_strain_um": 2.0 + rng.gauss(0, 0.5),
             }
             cv = {"psa_cm2": 120.0, "inner_stress_idx": 0.02, "outer_stress_idx": 0.02}
 
-            if true_cls == "HIGH_CO2_CALCIUM_LOCK":
-                tel.update({"co2_ppm": rng.uniform(1300, 1650), "vpd_kpa": rng.uniform(0.22, 0.41), "cwsi": rng.uniform(0.31, 0.42), "fv_fm": rng.uniform(0.75, 0.79)})
-                cv.update({"inner_stress_idx": rng.uniform(0.18, 0.36), "outer_stress_idx": rng.uniform(0.03, 0.08)})
+            is_boundary = trial_i >= 86
+
+            if true_cls == "NOMINAL":
+                if is_boundary:
+                    # Mild transient noise fluctuations near sensor thresholds
+                    tel.update({"ec_ms_cm": round(2.15 + n_ec, 2), "do_mg_l": round(max(5.1 + n_do, 4.6), 2), "vpd_kpa": round(max(0.72 + n_vpd, 0.55), 2)})
+            elif true_cls == "HIGH_CO2_CALCIUM_LOCK":
+                if is_boundary:
+                    # Borderline CO2 (1040-1120 ppm) & stagnant VPD with subtle inner leaf stress
+                    tel.update({"co2_ppm": rng.uniform(1050, 1140) + rng.gauss(0, 25), "vpd_kpa": round(max(0.42 + n_vpd, 0.28), 3), "cwsi": round(0.28 + n_cwsi, 3), "fv_fm": 0.77})
+                    cv.update({"inner_stress_idx": round(max(0.07 + n_stress, 0.03), 3), "outer_stress_idx": 0.04})
+                else:
+                    tel.update({"co2_ppm": rng.uniform(1300, 1650), "vpd_kpa": rng.uniform(0.22, 0.40) + n_vpd, "cwsi": rng.uniform(0.31, 0.42), "fv_fm": rng.uniform(0.75, 0.79)})
+                    cv.update({"inner_stress_idx": rng.uniform(0.18, 0.36), "outer_stress_idx": rng.uniform(0.03, 0.08)})
             elif true_cls == "ROOT_HYPOXIA":
-                tel.update({"do_mg_l": rng.uniform(2.5, 4.4), "vwc_pct": rng.uniform(83, 94), "fv_fm": rng.uniform(0.60, 0.70), "cwsi": rng.uniform(0.50, 0.68), "stem_strain_um": rng.uniform(-9, -4)})
+                if is_boundary:
+                    # Early-stage hypoxia before DO fully drops below 3.5 mg/L
+                    tel.update({"do_mg_l": round(max(3.8 + n_do, 2.9), 2), "vwc_pct": rng.uniform(78, 84), "fv_fm": 0.71, "cwsi": round(0.38 + n_cwsi, 3), "stem_strain_um": -3.5})
+                    cv.update({"outer_stress_idx": round(max(0.06 + n_stress, 0.03), 3), "inner_stress_idx": 0.02})
+                else:
+                    tel.update({"do_mg_l": rng.uniform(2.2, 3.4) + n_do, "vwc_pct": rng.uniform(83, 94), "fv_fm": rng.uniform(0.60, 0.70), "cwsi": rng.uniform(0.50, 0.68), "stem_strain_um": rng.uniform(-9, -4)})
+                    cv.update({"outer_stress_idx": rng.uniform(0.12, 0.22), "inner_stress_idx": 0.02})
             elif true_cls == "SUBSTRATE_DROUGHT":
-                tel.update({"vwc_pct": rng.uniform(14, 23), "cwsi": rng.uniform(0.50, 0.70), "fv_fm": rng.uniform(0.73, 0.77), "stem_strain_um": rng.uniform(-18, -7)})
+                if is_boundary:
+                    # Mild drought (VWC ~23-26%) where evaporative water loss concentrates salts
+                    tel.update({"vwc_pct": round(min(24.5 + rng.gauss(0, 1.8), 27.5), 1), "ec_ms_cm": round(2.78 + n_ec, 2), "cwsi": round(0.46 + n_cwsi, 3), "fv_fm": 0.75, "stem_strain_um": -8.0})
+                else:
+                    tel.update({"vwc_pct": rng.uniform(14, 23), "cwsi": rng.uniform(0.50, 0.70), "fv_fm": rng.uniform(0.73, 0.77), "stem_strain_um": rng.uniform(-18, -7)})
             elif true_cls == "OSMOTIC_SALINITY":
-                tel.update({"ec_ms_cm": rng.uniform(3.0, 3.8), "fv_fm": rng.uniform(0.66, 0.74), "cwsi": rng.uniform(0.42, 0.56), "stem_strain_um": rng.uniform(-14, -5)})
+                if is_boundary:
+                    # Borderline salinity (EC ~2.75-2.95 mS/cm) under high transpiration pull
+                    tel.update({"ec_ms_cm": round(2.82 + n_ec, 2), "vwc_pct": round(38.0 + rng.gauss(0, 3.0), 1), "fv_fm": 0.73, "cwsi": round(0.42 + n_cwsi, 3), "stem_strain_um": -7.0})
+                else:
+                    tel.update({"ec_ms_cm": rng.uniform(3.05, 3.8) + n_ec, "fv_fm": rng.uniform(0.66, 0.74), "cwsi": rng.uniform(0.42, 0.56), "stem_strain_um": rng.uniform(-14, -5)})
             elif true_cls == "PROBE_FOULING_FAULT":
-                tel.update({"ec_ms_cm": rng.uniform(3.0, 4.0)})
+                if is_boundary:
+                    # Early gradual drift before difference threshold of 0.8 is reached
+                    tel.update({"ec_ms_cm": round(2.65 + n_ec, 2)})
+                else:
+                    tel.update({"ec_ms_cm": rng.uniform(3.1, 4.0) + n_ec})
 
             # Single-sensor baseline: naive independent threshold rules
             if tel["ec_ms_cm"] > 2.8:

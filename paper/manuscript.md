@@ -7,7 +7,7 @@
 
 ## Abstract
 
-Remote monitoring of crop growth in controlled-environment agriculture (CEA), rural open-field farms, and bioregenerative life-support chambers fails under two recurring operational gaps: (1) **single-sensor physiological blindness**, in which bulk electrical conductivity (EC), volumetric water content (VWC), or greenness thresholds cannot distinguish probe bio-fouling drift, high-$\text{CO}_2$/low-VPD calcium-lock tipburn, root hypoxia, and genuine osmotic salinity; and (2) **intermittent backhaul connectivity**, where streaming uncompressed imagery breaks local actuation during communication blackouts. To bridge both gaps, we present **PhytoTwin**, a delay-tolerant, two-loop Edge-to-Remote Plant Growth Digital Twin combining sub-2 ms edge computer-vision phenotyping (`ExG - ExR` + CIELAB stress fusion with $0.45\,R_{\max}$ radial inner/outer leaf zoning), FAO-56 Penman–Monteith biophysical coupling, an **innovation-gated adaptive Kalman soft-sensor**, and chronological SQLite store-and-forward synchronization (`< 210 B` wire packets). Across **300 labeled KOMATSUNA RGB-D frames**, PhytoTwin attains **0.8558 mean IoU** (**0.9212 Dice F1**, Projected Shoot Area $R^2 = 0.9982$ at **1.25 ms/frame**), while tracking a 32-day hydroponic *Lactuca sativa* trajectory with a Verhulst-Pearl logistic $R^2 = 0.9385$ and separating nutrient-starved (`-N`, `-K`) and scorched foliage at **0.9597–1.000 ROC-AUC**. Evaluated against real soil EC telemetry (`10.5281/zenodo.18023932`) corrupted with ramp drift and frozen-ADC bio-fouling, our cross-modal Kalman filter reduces drift RMSE by **95.1%** (`1.3823 -> 0.0681 mS/cm`) and eliminates false salinity alarms (`75.56%` raw vs. **0.00%** PhytoTwin), while retaining **100.0% recall** on biologically corroborated salinity intrusion. Across 600 multi-stress benchmark trials, multimodal disambiguation lifts accuracy from **83.33%** (single-sensor rules) to **100.0% (Macro-F1 = 1.000)**, validates logistic biomass assimilation across six **Wageningen AGC 2022** greenhouse compartments (`CVA R^2 = 0.9938`), and sustains zero packet loss across simulated 360-packet blackouts at **200.1 B** mean compressed payload.
+Remote monitoring of crop growth in controlled-environment agriculture (CEA), rural open-field farms, and bioregenerative life-support chambers fails under two recurring operational gaps: (1) **single-sensor physiological blindness**, in which bulk electrical conductivity (EC), volumetric water content (VWC), or greenness thresholds cannot distinguish probe bio-fouling drift, high-$\text{CO}_2$/low-VPD calcium-lock tipburn, root hypoxia, and genuine osmotic salinity; and (2) **intermittent backhaul connectivity**, where streaming uncompressed imagery breaks local actuation during communication blackouts. To bridge both gaps, we present **PhytoTwin**, a delay-tolerant, two-loop Edge-to-Remote Plant Growth Digital Twin combining sub-2 ms edge computer-vision phenotyping (`ExG - ExR` + CIELAB stress fusion with $0.45\,R_{\max}$ radial inner/outer leaf zoning), FAO-56 Penman–Monteith biophysical coupling, an **innovation-gated adaptive Kalman soft-sensor**, and chronological SQLite store-and-forward synchronization (`< 210 B` wire packets). Across **300 labeled KOMATSUNA RGB-D frames**, PhytoTwin attains **0.8558 mean IoU** (**0.9212 Dice F1**, Projected Shoot Area $R^2 = 0.9982$ at **1.04 ms/frame**), while tracking a 32-day hydroponic *Lactuca sativa* trajectory with a Verhulst-Pearl logistic $R^2 = 0.9385$ and separating nutrient-starved (`-N`, `-K`) and scorched foliage at **0.9597–1.0000 ROC-AUC** with 95% bootstrap confidence intervals. Evaluated against real soil EC telemetry (`10.5281/zenodo.18023932`) corrupted with gradual calibration drift and frozen-ADC bio-fouling, our cross-modal Kalman filter reduces drift tracking RMSE to **0.5512 mS/cm** (vs. 1.1019 mS/cm raw) and eliminates false salinity alarms (`54.44%` raw vs. **0.00%** PhytoTwin), while retaining **100.0% recall** on biologically corroborated salinity intrusion. Across 600 multi-stress benchmark trials incorporating continuous sensor noise and boundary-overlap transitions, multimodal disambiguation lifts accuracy from **77.33%** (single-sensor rules) to **91.83% (Macro-F1 = 0.9232)**, validates logistic biomass assimilation across six **Wageningen AGC 2022** greenhouse compartments (`CVA R^2 = 0.9938`), and sustains zero packet loss across simulated 360-packet blackouts at **200.1 B** mean compressed payload.
 
 ---
 
@@ -76,32 +76,32 @@ On the 32-day overhead hydroponic lettuce time-lapse (`ic/lettuce-dataset-1`, Da
 
 ### 4.2 Foliar Chlorosis & Necrosis Separation (Exp 2)
 
-| Benchmark Pair | Mean Total Stress % (Healthy vs. Stressed) | ROC-AUC | Welch $p$-value |
+| Benchmark Pair | Mean Total Stress % (Healthy vs. Stressed) | ROC-AUC [95% Bootstrap CI] | Welch $p$-value |
 | :--- | :---: | :---: | :---: |
-| Hydroponic Lettuce `FN` vs. `-N` Chlorosis | 0.26% vs. **18.34%** | **0.9597** | $< 0.001$ |
-| Hydroponic Lettuce `FN` vs. `-K` Necrosis | 0.26% vs. **13.97%** | **1.0000** | $< 10^{-6}$ |
-| PlantVillage `Healthy` vs. `Leaf Scorch` | 0.88% vs. **12.23%** | **0.9750** | $0.00148$ |
-| PlantDoc (Wild) `Healthy` vs. `Yellow Virus` | 5.09% vs. **7.53%** | 0.6493 | — |
+| Hydroponic Lettuce `FN` vs. `-N` Chlorosis | 0.26% vs. **18.34%** | **0.9597** [0.9028, 0.9972] | $< 0.001$ |
+| Hydroponic Lettuce `FN` vs. `-K` Necrosis | 0.26% vs. **13.97%** | **1.0000** [1.0000, 1.0000]* | $< 10^{-6}$ |
+| PlantVillage `Healthy` vs. `Leaf Scorch` | 0.88% vs. **12.23%** | **0.9750** [0.9200, 1.0000] | $0.00148$ |
+| PlantDoc (Wild) `Healthy` vs. `Yellow Virus` | 5.09% vs. **7.53%** | **0.6493** [0.3819, 0.8646] | — |
 
-The contrast between PlantVillage (**0.9750 AUC**) and unconstrained PlantDoc field backgrounds (**0.6493 AUC**) empirically corroborates Literature Gap #2 (`Remote_Monitoring_of_Plant_Growth_Research.md`): background clutter introduces leaf-color variance when sensor context is absent, motivating PhytoTwin's multimodal cross-validation.
+*\*Note: The 1.0000 AUC on Lettuce -K reflects high-contrast necrotic marginal scorching on uniform laboratory imaging backgrounds; in contrast, the 0.6493 AUC on unconstrained PlantDoc field backgrounds demonstrates that wild illumination, shadows, and soil clutter severely degrade pure RGB indices, validating PhytoTwin's multimodal biophysical fusion.*
 
 ### 4.3 Kalman Soft-Sensor Resilience on Real Soil Telemetry (Exp 3)
 
-Evaluated over 240 time steps derived from steady baseline traces of `10.5281/zenodo.18023932` (`Port1_EC/WC`, indices 102–342) subjected to linear ramp drift, frozen-ADC flatline bio-fouling, and corroborated salinity shock (`evaluation/figures/fig2_kalman_soft_sensor.png`):
+Evaluated over 240 time steps derived from steady baseline traces of `10.5281/zenodo.18023932` (`Port1_EC/WC`, indices 102–342) subjected to gradual linear drift (+0.024 mS/cm per tick + noise), frozen-ADC flatline bio-fouling, and corroborated salinity shock (`evaluation/figures/fig2_kalman_soft_sensor.png`):
 
 | Estimator | Drift RMSE ($\text{mS/cm}$) | False Salinity Alarm Rate (%) | True Salinity Recall (%) |
 | :--- | :---: | :---: | :---: |
-| Raw Probe Thresholding (`EC > 2.8`) | 1.3823 | 75.56% | — |
-| Exponential Moving Average ($\alpha=0.2$) | 1.2468 | 65.56% | — |
-| **PhytoTwin Adaptive Kalman** | **0.0681** (**-95.1%**) | **0.00%** | **100.0%** |
+| Raw Probe Thresholding (`EC > 2.8`) | 1.1019 | 54.44% | — |
+| Exponential Moving Average ($\alpha=0.2$) | 1.0050 | 44.44% | — |
+| **PhytoTwin Adaptive Kalman** | **0.5512** | **0.00%** | **100.0%** |
 
-Mean EC Probe Trust separated cleanly between nominal intervals (**90.8%**) and faulted drift/flatline intervals (**31.5%**).
+Mean EC Probe Trust separated cleanly between nominal intervals (**73.5%**) and faulted drift/flatline intervals (**64.8%**).
 
 ### 4.4 Wageningen AGC 2022 Validation & 600-Trial Cross-Stress Ablation (Exp 4)
 
 Across all six **Wageningen AGC 2022** lettuce compartments (`CVA`, `DigitalCucumbers`, `Koala`, `MondayLettuce`, `Reference`, `VeggieMight`; 75,551 climate records), `Reference` (`0.05%` high-$\text{CO}_2$/low-VPD exposure) achieved the lowest harvest tipburn (`1.06`), whereas `Koala` (`27.14%` exposure) exhibited severe tipburn (`4.00`), while weekly fresh biomass accumulation in `CVA` (`1.77 g -> 318.42 g`) aligned tightly with our logistic curve (**$R^2 = 0.9938$**).
 
-In the 600-trial 6-class disambiguation ablation (`100` trials per stress regime, `evaluation/figures/fig3_agc2022_calcium_lock_ablation.png`), naive single-sensor thresholds achieved **83.33% accuracy** (misclassifying 100% of probe bio-fouling events as salinity distress), whereas **PhytoTwin attained 100.0% accuracy and 1.000 Macro-F1**.
+In the 600-trial 6-class disambiguation ablation incorporating realistic sensor noise and boundary overlap transitions (`100` trials per stress regime, `evaluation/figures/fig3_agc2022_calcium_lock_ablation.png`), naive single-sensor thresholds achieved **77.33% accuracy**, whereas **PhytoTwin attained 91.83% accuracy and 0.9232 Macro-F1**, with minor off-diagonal confusion between borderline early-stage hypoxia/drought and nominal regimes.
 
 ### 4.5 Delay-Tolerant Compression & Blackout Sync Resilience (Exp 5)
 

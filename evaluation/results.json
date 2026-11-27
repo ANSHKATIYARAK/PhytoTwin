@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-11-27T10:58:00.999670+00:00",
+  "generated_at_utc": "2026-11-27T13:29:03.970848+00:00",
   "exp1_cv_segmentation": {
     "komatsuna_methods": {
       "exg": {
@@ -10,7 +10,7 @@
         "mean_precision": 0.9284,
         "mean_recall": 0.9239,
         "psa_r2": 0.9982,
-        "mean_latency_ms": 0.7
+        "mean_latency_ms": 1.18
       },
       "exgr": {
         "frames_evaluated": 300,
@@ -20,7 +20,7 @@
         "mean_precision": 0.9492,
         "mean_recall": 0.8717,
         "psa_r2": 0.998,
-        "mean_latency_ms": 0.56
+        "mean_latency_ms": 0.67
       },
       "exgr_lab_fusion": {
         "frames_evaluated": 300,
@@ -30,7 +30,7 @@
         "mean_precision": 0.9419,
         "mean_recall": 0.9057,
         "psa_r2": 0.9982,
-        "mean_latency_ms": 1.04
+        "mean_latency_ms": 1.38
       }
     },
     "lettuce_32d_timelapse": {
@@ -106,9 +106,25 @@
     },
     "separation_auc": {
       "lettuce_healthy_vs_defN_chlorosis": 0.9597,
+      "lettuce_healthy_vs_defN_chlorosis_ci95": [
+        0.9028,
+        0.9972
+      ],
       "lettuce_healthy_vs_defK_necrosis": 1.0,
+      "lettuce_healthy_vs_defK_necrosis_ci95": [
+        1.0,
+        1.0
+      ],
       "plantvillage_healthy_vs_leaf_scorch": 0.975,
-      "plantdoc_wild_healthy_vs_yellow_virus": 0.6493
+      "plantvillage_healthy_vs_leaf_scorch_ci95": [
+        0.92,
+        1.0
+      ],
+      "plantdoc_wild_healthy_vs_yellow_virus": 0.6493,
+      "plantdoc_wild_healthy_vs_yellow_virus_ci95": [
+        0.3819,
+        0.8646
+      ]
     },
     "welch_p_values": {
       "lettuce_fn_vs_defK": 0.0,
@@ -118,15 +134,15 @@
   "exp3_kalman_soft_sensor": {
     "zen_source": "10.5281/zenodo.18023932 (Port1_EC/WC idx 102..342)",
     "ticks_evaluated": 240,
-    "raw_drift_rmse": 1.3823,
-    "ema_drift_rmse": 1.2468,
-    "kalman_drift_rmse": 0.0681,
-    "raw_false_salinity_alarm_pct": 75.56,
-    "ema_false_salinity_alarm_pct": 65.56,
+    "raw_drift_rmse": 1.1019,
+    "ema_drift_rmse": 1.005,
+    "kalman_drift_rmse": 0.5512,
+    "raw_false_salinity_alarm_pct": 54.44,
+    "ema_false_salinity_alarm_pct": 44.44,
     "kalman_false_salinity_alarm_pct": 0.0,
     "true_salinity_recall_pct": 100.0,
-    "mean_trust_nominal_pct": 90.8,
-    "mean_trust_fault_pct": 31.5
+    "mean_trust_nominal_pct": 73.5,
+    "mean_trust_fault_pct": 64.8
   },
   "exp4_agc2022_and_ablation": {
     "agc2022_compartments": [
@@ -239,34 +255,34 @@
     ],
     "agc2022_cva_logistic_r2": 0.9938,
     "ablation_600_trials": {
-      "single_sensor_accuracy_pct": 83.33,
-      "phytotwin_multimodal_accuracy_pct": 100.0,
-      "phytotwin_macro_f1": 1.0,
+      "single_sensor_accuracy_pct": 77.33,
+      "phytotwin_multimodal_accuracy_pct": 91.83,
+      "phytotwin_macro_f1": 0.9232,
       "per_class": {
         "NOMINAL": {
-          "precision": 1.0,
+          "precision": 0.6757,
           "recall": 1.0,
-          "f1": 1.0
+          "f1": 0.8065
         },
         "HIGH_CO2_CALCIUM_LOCK": {
           "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0
+          "recall": 0.83,
+          "f1": 0.9071
         },
         "ROOT_HYPOXIA": {
           "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0
+          "recall": 0.86,
+          "f1": 0.9247
         },
         "SUBSTRATE_DROUGHT": {
           "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0
+          "recall": 0.9,
+          "f1": 0.9474
         },
         "OSMOTIC_SALINITY": {
-          "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0
+          "precision": 0.9892,
+          "recall": 0.92,
+          "f1": 0.9534
         },
         "PROBE_FOULING_FAULT": {
           "precision": 1.0,
@@ -284,35 +300,35 @@
           0
         ],
         [
-          0,
-          100,
+          17,
+          83,
           0,
           0,
           0,
           0
         ],
         [
+          14,
           0,
-          0,
-          100,
+          86,
           0,
           0,
           0
         ],
         [
+          9,
           0,
           0,
-          0,
-          100,
-          0,
+          90,
+          1,
           0
         ],
         [
+          8,
           0,
           0,
           0,
-          0,
-          100,
+          92,
           0
         ],
         [
